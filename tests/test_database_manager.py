@@ -1,4 +1,5 @@
 import pytest
+import sqlite3
 
 from database_manager import DatabaseManager
 
@@ -29,4 +30,75 @@ def test_create_tables(db_manager):
     assert expenses_table["name"] == "expenses"
 
 
-    
+def test_execute_query(db_manager):
+    db_manager.execute_query(query="INSERT INTO monthly_budgets (month_year, net_income) VALUES (?, ?)", params=("11-2026", "25000.00"),)
+
+    row = db_manager.fetch_one(query="SELECT month_year, net_income FROM monthly_budgets WHERE month_year = ?", params=("11-2026",),)
+
+    assert row is not None
+    assert row["month_year"] == "11-2026"
+    assert row["net_income"] == "25000.00"
+
+
+def test_executemany_query(db_manager):
+    db_manager.executemany_query(query="INSERT INTO monthly_budgets (month_year, net_income) VALUES (?, ?)", params_list=[("11-2026","12400.00"), ("08-2027","50000.00"), ("05-2028","1200000.00")])
+
+    rows = db_manager.fetch_all(query="SELECT month_year, net_income FROM monthly_budgets ORDER BY id", params=(),)  #parenthesis of params tuple empty if selecting all rows
+
+    assert len(rows) == 3
+    assert[row["month_year"] for row in rows] == ["11-2026", "08-2027", "05-2028"]
+    assert[row["net_income"] for row in rows] == ["12400.00", "50000.00", "1200000.00"]
+
+
+def test_fetch_one(db_manager):
+    db_manager.execute_query(query="INSERT INTO monthly_budgets (month_year, net_income) VALUES (?, ?)", params=(["12-2028", "2419000.86"]))
+
+    row = db_manager.fetch_one(query="SELECT month_year, net_income FROM monthly_budgets WHERE month_year = ?", params=("12-2028",),)
+
+    assert row is not None
+    assert row["month_year"] == "12-2028"
+    assert row["net_income"] == "2419000.86"
+
+    missing_row = db_manager.execute_query(query="SELECT month_year, net_income FROM monthly_budgets WHERE month_year = ?", params=("01-2092",),)
+
+    assert missing_row is None
+
+
+def test_fetch_all(db_manager):
+    empty_rows = db_manager.fetch_all(query="SELECT month_year, net_income FROM monthly_budgets ORDER BY id", params=(),)
+
+    assert empty_rows == []
+
+    params_list = [
+        ("11-2026", "12400.00"),
+        ("08-2027", "50000.00"),
+        ("05-2028", "1200000.00"),
+    ]
+    db_manager.executemany_query(query="INSERT INTO monthly_budgets (month_year, net_income) VALUES (?, ?)", params_list=params_list)
+
+    rows = db_manager.fetch_all(query="SELECT month_year, net_income FROM monthly_budgets ORDER BY id", params=(),)
+
+    assert len(rows) == 3
+    assert[row["month_year"] for row in rows] == ["11-2026", "08-2027", "05-2028"] 
+
+
+def test_foreign_key_contstraint_violation(db_manager):
+    with pytest.raises(sqlite3.IntegrityError):
+        db_manager.execute_query(query="INSERT INTO expenses (budget_id, category, item_name, amount, quantity) VALUES (?,?,?,?,?)", params=(9999, "Groceries", "Sugar", "30.50", 2),)
+
+    rows = db_manager.fetch_all(query="SELECT * FROM expenses", params=(),)
+
+    assert rows == []
+
+
+def test_transaction_rollback_on_integrity_error(db_manager):
+    db_manager.execute_query(query="INSERT INTO monthly_budgets (month_year, net_income) VALUES (?,?)", params=("11-2026", "25000.00"),)
+
+    with pytest.raises(sqlite3.IntegrityError):
+        db_manager.execute_query(query="INSERT INTO monthly_budgets (month_year, net_income) VALUES (?,?)", params=("11-2026", "9999.00"),)
+
+    rows = db_manager.fetch_all(query="SELECT month_year, net_income FROM monthly_budgets ORDER BY id", params=(),)
+
+    assert len(rows) == 1
+    assert rows[0]["month_year"] == "11-2026"
+    assert rows[0]["net_income"] == "25000.00"

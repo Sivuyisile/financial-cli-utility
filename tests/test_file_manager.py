@@ -16,8 +16,8 @@ def test_export_to_csv_writes_data(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 
     expenses = {
-        ('Groceries', 'Milk'): Decimal('35.90'),
-        ('Subscriptions', 'Netflix'): Decimal('199.90')
+        ('Groceries', 'Milk'): (Decimal('35.90'), 1),
+        ('Subscriptions', 'Netflix'): (Decimal('199.90'), 1)
     }
 
     export_to_csv(expenses)
@@ -36,8 +36,8 @@ def test_export_to_csv_verify_append_mode(tmp_path, monkeypatch):    #not sure i
     monkeypatch.chdir(tmp_path)
 
 
-    expense_1 = {('Groceries','Nutella'):Decimal(92.90)}
-    expense_2 = {('Subscriptions', 'Amazon Prime'):Decimal(59.90)}
+    expense_1 = {('Groceries','Nutella'):(Decimal(92.90), 1)}
+    expense_2 = {('Subscriptions', 'Amazon Prime'):(Decimal(59.90),1)}
 
     export_to_csv(expense_1)
     export_to_csv(expense_2)

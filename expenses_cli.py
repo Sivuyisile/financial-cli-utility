@@ -115,7 +115,6 @@ def exps_entry_prompt(expense_dict, category_list):
                 else:
                     print("Error: Invalid input. Please enter '1' or '2'.")
 
-#while loop here?
             while True:
 
                 override_quantity = input("Do you wish to change/update this item's quantity?\n1 for 'Yes':\n2 for 'No':\n").strip().lower()

@@ -31,7 +31,7 @@ def item_total_calc(quantity, price):
 
 def grand_total_calc(expense_dict):
 
-    total = Decimal("0.00")
+    total = Decimal("0.00") * 1
 
     for amount, quantity in expense_dict.values():
         calculated_total = amount * quantity 

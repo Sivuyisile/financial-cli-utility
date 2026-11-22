@@ -39,8 +39,8 @@ def test_item_total_calc_invalid_string_quantity():
 def test_grand_total_calc():
 
     expenses = {
-        ('Groceries', 'milk'): Decimal('35.90'),
-        ('Utilities', 'electricity'): Decimal('300.00')
+        ('Groceries', 'milk'): (Decimal('35.90'), 1),
+        ('Utilities', 'electricity'): (Decimal('300.00'), 1)
     }
 
     assert grand_total_calc(expenses) == Decimal('335.90')
@@ -49,18 +49,20 @@ def test_grand_total_calc():
 def test_add_new_expense_or_update_new_item():
 
     expenses = {}
-    is_override, old_val = add_new_expense_or_update(expenses, 'Groceries', 'eggs', Decimal('65.90'))
+    is_override, old_val, old_qty = add_new_expense_or_update(expenses, 'Groceries', 'eggs', Decimal('65.90'), 1)
 
     assert is_override is False
     assert old_val == Decimal('0.00')
-    assert expenses[('Groceries', 'eggs')] == Decimal('65.90')
+    assert old_qty == 0
+    assert expenses[('Groceries', 'Eggs')] == (Decimal('65.90'), 1)
 
 
 def test_add_new_expense_or_update_existing_item():
     
-    expenses = {('Groceries', 'bread'): Decimal('19.90')}
-    is_override, old_val = add_new_expense_or_update(expenses, 'Groceries', 'bread', Decimal('23.90'))
+    expenses = {('Groceries', 'Bread'): (Decimal('19.90'), 1)}
+    is_override, old_val, old_qty = add_new_expense_or_update(expenses, 'Groceries', 'bread', Decimal('23.90'), 1)
 
     assert is_override is True
     assert old_val == Decimal('19.90')
-    assert expenses[('Groceries', 'bread')] == Decimal('23.90')
+    assert old_qty == 1
+    assert expenses[('Groceries', 'Bread')] == (Decimal('23.90'), 1)

@@ -25,8 +25,9 @@ def export_to_csv(expenses_dict):
         if not file_exists: #new notes
             csv_writer.writerow(['Category', 'Item', 'Amount (R)']) #headings first
 
-        for (category, item), amount in expenses_dict.items():
-                csv_writer.writerow([category, item.title(), f'{amount:.2f}'])
+        for (category, item), (amount, quantity) in expenses_dict.items():
+                line_total = amount * quantity
+                csv_writer.writerow([category, item.title(), f'{line_total:.2f}'])
                 #csv_writer.writerow(print(expenses_dict)) - debug attempt
 
     print(f'Success: Expenses exported to {csv_file_name}')

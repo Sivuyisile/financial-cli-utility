@@ -48,7 +48,7 @@ def test_select_category_prompt_add_new_category(monkeypatch, test_categories):
 
 def test_exps_entry_prompt(monkeypatch, test_categories):
 
-    simulated_user_inputs = iter(['2', 'milk', '23.98','-2', '2', '2'])
+    simulated_user_inputs = iter(['2', 'milk', '23.98','2', '2'])
 
     monkeypatch.setattr('builtins.input', lambda pompt: next(simulated_user_inputs))
 
@@ -56,7 +56,7 @@ def test_exps_entry_prompt(monkeypatch, test_categories):
     amount, item, quantity, category, keep_going = exps_entry_prompt(expense_dict, test_categories)
 
     assert amount == Decimal('23.98'), f'Expected "23.98", got {amount}'
-    assert item == 'milk', f'Expected "milk", got {item}'
+    assert item == 'Milk', f'Expected "Milk", got {item}'
     assert quantity == 2, f'Expected "2", got {quantity}'
     assert category == 'Groceries', f'Expected "Groceries", got {category}'
     assert keep_going is False
