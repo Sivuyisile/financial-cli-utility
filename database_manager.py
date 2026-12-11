@@ -75,7 +75,7 @@ class DatabaseManager:
                 script = """
                     CREATE TABLE IF NOT EXISTS monthly_budgets (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    month_year TEXT NOT NULL UNIQUE, --e.g. '10-2026'
+                    month_year TEXT NOT NULL    , --e.g. '10-2026'
                     net_income TEXT NOT NULL, --still text for decimal precision
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);    
     
@@ -87,7 +87,9 @@ class DatabaseManager:
                     item_name TEXT NOT NULL,
                     amount TEXT NOT NULL,   --again, as text for decimal precision
                     quantity INTEGER DEFAULT 1,
-                    FOREIGN KEY (budget_id) REFERENCES monthly_budgets (id) ON DELETE CASCADE)
+                    FOREIGN KEY (budget_id) REFERENCES monthly_budgets (id) ON DELETE CASCADE,
+                    UNIQUE (budget_id, category, item_name)
+                    )
                 """
     
                 cursor.executescript(script)
@@ -97,4 +99,17 @@ class DatabaseManager:
     
         except sqlite3.Error as e:
             print(f"Transaction failed, rolled back changes: {e}")
+
+
+    def replace_budget_expenses(self, budget_id, rows_to_insert):
         
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM expenses WHERE budget_id = ?", (budget_id,)) 
+            #cleaning out whatever is in thhe current session #DELETING FOR THE SAME TRANSACTION (while within the same transaction) 
+
+            if rows_to_insert:
+                cursor.executemany("INSERT INTO expenses (budget_id, category, item_name, amount, quantity) VALUES (?,?,?,?,?)", rows_to_insert)
+                #didn't use parenthesis with a trailing comma for 'rows_to_insert' above because that signals it being a 1-element tuple...and one 'rows_to_insert' is a tuple of (budget_id, category, item_name, amount, quantity) already
+
+            #return cursor.rowcount
